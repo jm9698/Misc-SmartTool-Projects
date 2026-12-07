@@ -28,6 +28,24 @@ overflow: hidden;
   pointer-events: none;
 }
 
+@font-face {
+      font-family: "GameDialogue";
+      src: url(Game%20assets/Scene%20Dialog/PKMN-Mystery-Dungeon.ttf) format("truetype");
+      font-display: swap;
+    }
+.dialogue-text {
+  position: absolute;
+  top: 83.6%;
+  left: 38.25%;
+  width: 415px;
+  font-family: "GameDialogue", sans-serif;
+  font-size: 30px;
+  line-height: 32px;
+  color: white;
+  z-index: 10000;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .wall, .floor, .stair {
 display: block;
 width: 100%;

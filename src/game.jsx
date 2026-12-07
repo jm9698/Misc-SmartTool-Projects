@@ -502,13 +502,27 @@ const textSkippedRef = React.useRef(textSkipped);
 React.useEffect(() => { textSkippedRef.current = textSkipped; }, [textSkipped]);
 const textStoppedRef = React.useRef(textStopped);
 React.useEffect(() => { textStoppedRef.current = textStopped; }, [textStopped]);
-  //debug
-  const debugStops = {
-  firstStop: 25,
-  secondStop: 84,
-  thirdStop: 124,
-  fourtHPtop: 181
-};
+const textids = {
+  debug: {
+    portrait: "Vaporeon_Shouting",
+    t1: "Eevee",
+    c1: "Yellow",
+    t2: ", have you heard what's going on in the Purity Forest? It has been said that almost all of the Pokemon who enter never return...",
+    c2: "White"
+  },
+  id1: {
+    portrait: "Vaporeon_Shouting",
+    t1: "",
+    c1: "Yellow",
+    t2: "I know you are a brave Pokemon, but please be careful. I don't want to lose you too.",
+    c2: "White"
+  }
+}
+function gettargetlen(id) {
+  const id1 = textids[id].t1.length
+  const id2 = textids[id].t2.length
+  return id1 + id2;
+}
 // Action log
 const [actionLog, setActionLog] = React.useState([]); // [{msg, id}]
 
@@ -4976,13 +4990,16 @@ function itemThrown(item, id) {
     const segments2 = text2 !== null ? Array.from(text2).map(char2 => ({ char2, color2 })) : null 
     if (skip !== true){
     for (let i = 0; i < segments.length; i++){
-      if (i === segments.length - 1 && text2 !== null && color2 !== null) {
+      if (textArray !== segments + segments2 && textSkippedRef.current !== true){
+      if (i === segments.length - 1 && text2 !== null && color2 !== null){
       setTimeout(() => setTextArray(prev => [...prev, segments[i]]), dialogSpeed * (i+1));
+      console.log('loop', i, segments[i], 'overall segment', segments)
       setTimeout(() => generateText("", "Black", text2, color2, true), dialogSpeed * (i+1));
       }
       else {
       setTimeout(() => setTextArray(prev => [...prev, segments[i]]), dialogSpeed * (i+1));
       }
+    }
       /*
       setTimeout(() => i === 1 ? setTextArray(prev => [...prev, segments[i]]) : null, dialogSpeed * (i+1));
       setTimeout(() => i === 2 ? setTextArray(prev => [...prev, segments[i]]) : null, dialogSpeed * (i+1));
@@ -5036,7 +5053,7 @@ function itemThrown(item, id) {
       */
     }
   }
-  else if (skip === true){
+  else if (skip === true && textSkippedRef.current !== true){
     for (let i = 0; i < segments2.length; i++){
       console.log('loop:', i, 'segments2:', segments2);
       setTimeout(() => i === 0 ? setTextArray(prev => [...prev, segments2[i]]) : null, dialogSpeed * (i+1));
@@ -5450,46 +5467,23 @@ React.useEffect(() => {
 const handleKeyDown = (e) => {
   if (showDialog && dialogKey === 0){
     if (e.key === 'Enter') {
-          if (dialogIndex < debugStops.firstStop - 1 && !textSkippedRef.current && !textStoppedRef.current){
-          setDialogIndex(debugStops.firstStop - 1);
-          setTextSkipped(true);
-          setTextStopped(true);
-          }
-          else if (dialogIndex === debugStops.firstStop - 1){
-            setTextSkipped(false);
-            setTextAdvanceAndRef(true);
-          }
-          else if (dialogIndex > debugStops.firstStop - 1 && dialogIndex < debugStops.secondStop - 1 && !textSkippedRef.current && !textStoppedRef.current){
-            setDialogIndex(debugStops.secondStop - 1);
-            setTextSkipped(true);
-            setTextStopped(true);
-          }
-          else if (dialogIndex === debugStops.secondStop - 1){
-            setTextSkipped(false);
-            setTextAdvanceAndRef(true);
-          }
-          else if (dialogIndex > debugStops.secondStop - 1 && dialogIndex < debugStops.thirdStop - 1 && !textSkippedRef.current && !textStoppedRef.current){
-            setDialogIndex(debugStops.thirdStop - 1);
-            setTextSkipped(true);
-            setTextStopped(true);
-          }
-          else if (dialogIndex === debugStops.thirdStop - 1){
-            setTextSkipped(false);
-            setTextAdvanceAndRef(true);
-          }
-          else if (dialogIndex > debugStops.thirdStop - 1 && dialogIndex < debugStops.fourtHPtop - 1 && !textSkippedRef.current && !textStoppedRef.current){
-            setDialogIndex(debugStops.fourtHPtop - 1);
-            setTextSkipped(true);
-            setTextStopped(true);
-          }
-          else if (dialogIndex === debugStops.fourtHPtop - 1){
-            setShowDialog(false)
-            setDialogIndex(0);
-            setTextSkipped(false);
-        }
-        return;
+        if (textArray.length > 0 && textArray.length !== gettargetlen("debug")) {
+        const color1 = textids.debug.c1;
+        const color2 = textids.debug.c2;
+        const segments = Array.from(textids.debug.t1).map(char => ({ char, color1 }));
+        const segments2 = textids.debug.t2 !== null ? Array.from(textids.debug.t2).map(char2 => ({ char2, color2 })) : null 
+        setTextSkipped(true);
+        console.log("segments: ", segments, "segments2: ", segments2)
+        console.log("textArray: ", textArray)
+        console.log("trying to set textArray to ", segments.concat(segments2))
+        setTextArray(segments.concat(segments2));
+      }
+      else if (textArray.length > 0 && textArray.length === gettargetlen("debug")) {
+        setShowDialog(false);
+        setTextArray([]);
       }
     }
+  }
   if (showToolbox && !showItemActionMenu) {
     if (e.key === 'w') {
       itemSelectUp();
@@ -6267,13 +6261,14 @@ React.useEffect(() => {
           setTextSkipped(false);
         }
         if (textSkippedRef.current && !textStoppedRef.current) {
-          if (indicesRef.current.dialog < debugStops.firstStop - 1){
-          indicesRef.current.dialog = textArray.length;
+          if (indicesRef.current.dialog < gettargetlen("Debug")){
+          indicesRef.current.dialog = gettargetlen("Debug");
           setDialogIndex(indicesRef.current.dialog);
           setTextSkipped(false);
           }
         }
-        else if (!textStoppedRef.current && elapsedDialog >= ANIM_TIMINGS.dialog) {
+        //else if (!textStoppedRef.current && elapsedDialog >= ANIM_TIMINGS.dialog) {
+        else if (!textStoppedRef.current && indicesRef.current.dialog >= gettargetlen("Debug")) {
         lastAnimTsRef.current.dialog = ts;
         if (dialogKey === 0) {
           const next = (indicesRef.current.dialog + 1) % textArray.length;
@@ -7904,54 +7899,18 @@ return (
         <img src={VaporeonShouting} alt="text box"/>
           </div>
       ) : null}
-
-      {showDialog && !isPaused && textArray.length > 0 ? (
-        <div className="first char"
-          style={{
-            position: 'absolute',
-            top: '83.75%',
-            left: '37.75%',
-            width: '32px',
-            height: '32px',
-            zIndex: 10000,
-            //border: '2px dashed magenta',
-            //backgroundColor: 'rgba(255,0,255,0.05)'
-          }}
-        >
+        {showDialog && !isPaused && 0 < textArray.length < gettargetlen("debug") ? (
+          <div className="dialogue-text">
           {textArray.map((segment, index) => (
-            <SpriteCanvas
-              key={`dialog-char-${index}`}
-              text={segment.char}
-              color={segment.color}
-              alt="Dialog"
-              className="absolute w-full h-full"
-              style={{
-                position: 'absolute',
-                left: getDialogLeft(index),
-                top: getLengthSummation(index) >= 320 && getLengthSummation(index) < 705 ? `${parseFloat(getDialogTop(segment.char)) + 30}px` : getLengthSummation(index) >= 705 ? `${parseFloat(getDialogTop(segment.char)) + 60}px` : getDialogTop(segment.char),
-                width: '100%',
-                height: '100%',
-              }}
-            />
+            <span key={`dialogue-char-${index}`} style={{ color: segment.color || segment.color2 || 'white' }}>
+              {segment.char ?? segment.char2 ?? ""}
+            </span>
           ))}
-          {textArray.map((segment2, index) => (
-            <SpriteCanvas
-              key={`dialog-char-${index}`}
-              text={segment2.char2}
-              color={segment2.color2}
-              alt="Dialog"
-              className="absolute w-full h-full"
-              style={{
-                position: 'absolute',
-                left: getDialogLeft(index),
-                top: getLengthSummation(index) >= 320 && getLengthSummation(index) < 705 ? `${parseFloat(getDialogTop(segment2.char2)) + 30}px` : getLengthSummation(index) >= 705 ? `${parseFloat(getDialogTop(segment2.char2)) + 60}px` : getDialogTop(segment2.char2),
-                width: '100%',
-                height: '100%',
-              }}
-            />
-          ))}
-        </div>
+          </div>
       ) : null}
+
+
+
     {isPaused && !showOptions && !showMoves && !showToolbox && !showStatus && (
       <div className="menu" style={{zIndex: 1000}}>
         <h2 className="text-white text-lg">Paused</h2>
